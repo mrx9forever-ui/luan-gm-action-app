@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="Luân GM" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000'/%3E%3Cpath d='M35 10L16 36h13l-2 18 21-28H35l0-16z' fill='%23fff'/%3E%3C/svg%3E" />
+  <title>Luân GM × AI — Kích Hoạt Niềm Tin &amp; Hành Động</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #000000;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Monochrome OLED hierarchy */
+    .surface-card {
+      background: linear-gradient(180deg, #0d0d0f 0%, #060608 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    .hero-card {
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.09) 0%, rgba(10, 10, 12, 0.98) 68%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 0 32px rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-press {
+      transition: transform 0.08s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.965);
+    }
+
+    @keyframes ringExpand {
+      0% {
+        transform: scale(0.92);
+        opacity: 0.72;
+      }
+      100% {
+        transform: scale(1.48);
+        opacity: 0;
+      }
+    }
+
+    .animate-ring {
+      animation: ringExpand 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstScale {
+      0% {
+        transform: scale(0.45);
+        opacity: 0;
+      }
+      45% {
+        transform: scale(1.1);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .animate-burst {
+      animation: burstScale 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes flashScreen {
+      0% { opacity: 0.45; }
+      100% { opacity: 0; }
+    }
+
+    .flash-overlay {
+      animation: flashScreen 0.5s ease-out forwards;
+    }
+
+    @keyframes breatheRing {
+      0%, 100% { transform: scale(1); opacity: 0.22; }
+      50% { transform: scale(1.08); opacity: 0.55; }
+    }
+
+    .breathe-ring {
+      animation: breatheRing 2.8s ease-in-out infinite;
+    }
+
+    .eq-bar {
+      transition: height 0.1s ease;
+    }
+
+    ::-webkit-scrollbar {
+      width: 0px;
+      height: 0px;
+    }
+  </style>
+</head>
+<body class="bg-[#000000] text-white min-h-screen antialiased">
+
+  <!-- Full-screen White Flash Overlay -->
+  <div id="flashOverlay" class="fixed inset-0 pointer-events-none z-50 bg-white/25 opacity-0"></div>
+
+  <!-- Main Mobile Shell -->
+  <div id="app" class="max-w-[460px] mx-auto min-h-screen flex flex-col px-4 pt-4 pb-8 relative">
+
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="flex-1 flex flex-col justify-between gap-4">
+      <!-- Top Bar -->
+      <header class="flex items-center justify-between gap-2">
+        <button onclick="openView('streak')" class="btn-press inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0d0d10] border border-white/30 text-xs font-semibold tracking-wide text-white">
+          <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+          <span id="homeDayBadge" class="tabular-nums">NGÀY 01 • 18/12/2026</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="soundToggleBtn" onclick="toggleSound()" aria-label="Bật tắt âm thanh" class="btn-press w-10 h-10 rounded-full surface-card flex items-center justify-center text-white"></button>
+          <button onclick="openView('settings')" aria-label="Cài đặt nhanh" class="btn-press w-10 h-10 rounded-full surface-card flex items-center justify-center text-zinc-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Belief Anchor Hero -->
+      <div class="hero-card rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300">NEO NIỀM TIN CỐT LÕI</span>
+          <span id="homeMantraBadge" class="text-[11px] font-semibold text-zinc-400 tabular-nums">Hôm nay: 0/50</span>
+        </div>
+        <p class="text-[16px] leading-[1.55] font-medium text-zinc-200">
+          “Tôi và AI sẽ có thể phối hợp, tìm ra cách kiếm <strong class="font-extrabold text-white">1 triệu đồng đến 2 triệu đồng 1 ngày</strong> và tôi sẽ kiếm được <strong class="font-extrabold text-white">1-2 triệu đồng ngày ổn định</strong>. Tôi làm được. <strong class="font-black text-white underline decoration-white/60 underline-offset-4">Luân GM làm được.</strong>”
+        </p>
+        <div class="pt-2 grid grid-cols-4 gap-1 text-[11px] text-zinc-400 border-t border-white/10">
+          <div>SIUUU: <strong id="homeStatSiuuu" class="text-white tabular-nums">0</strong></div>
+          <div>Đẩy: <strong id="homeStatPushup" class="text-white tabular-nums">0</strong></div>
+          <div>Vỗ tay: <strong id="homeStatClap" class="text-white tabular-nums">0</strong></div>
+          <div>Chuối: <strong id="homeStatHandstand" class="text-white tabular-nums">0/3</strong></div>
+        </div>
+      </div>
+
+      <!-- Primary Triggers -->
+      <div class="space-y-3">
+        <!-- SIUUU CR7 Featured Button (Highest Contrast Hierarchy: Solid White) -->
+        <button onclick="openView('siuuu')" class="btn-press w-full py-4 px-5 rounded-2xl bg-white text-black font-extrabold text-lg tracking-wide flex items-center justify-between shadow-[0_0_28px_rgba(255,255,255,0.2)]">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+              </svg>
+            </span>
+            <div class="text-left">
+              <div class="leading-tight font-black">SIUUU! CR7</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-700">Đếm 3–2–1 &amp; Bùng nổ trạng thái</div>
+            </div>
+          </div>
+          <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <!-- Lặp Suy Nghĩ Featured Button (Level 2 Hierarchy: Bright Border) -->
+        <button onclick="openView('mantra')" class="btn-press w-full py-4 px-5 rounded-2xl surface-card border border-white/40 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-white/10 border border-white/25 flex items-center justify-center text-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </span>
+            <div class="text-left">
+              <div class="font-bold text-base text-white">LẶP SUY NGHĨ</div>
+              <div class="text-xs text-zinc-300 font-medium">20 lần Nói to + 30 lần Nghĩ to trong đầu</div>
+            </div>
+          </div>
+          <span id="homeMantraPill" class="px-2.5 py-1 rounded-full bg-white text-black text-xs font-black tabular-nums">0/50</span>
+        </button>
+
+        <!-- 2x2 Physical & Celebration Grid (Level 3 Hierarchy) -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="openView('clap')" class="btn-press surface-card rounded-2xl p-4 flex flex-col items-start justify-between min-h-[112px] text-left">
+            <div class="w-10 h-10 rounded-xl bg-white/8 border border-white/20 flex items-center justify-center text-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-sm text-white tracking-wide">VỖ TAY</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">Đếm ngược giới hạn giờ</div>
+            </div>
+          </button>
+
+          <button onclick="openView('pushup')" class="btn-press surface-card rounded-2xl p-4 flex flex-col items-start justify-between min-h-[112px] text-left">
+            <div class="w-10 h-10 rounded-xl bg-white/8 border border-white/20 flex items-center justify-center text-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 18h16M6 14l4-4 4 2 4-4M9 6a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-sm text-white tracking-wide">CHỐNG ĐẨY</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">Tối thiểu 20 lần mỗi hiệp</div>
+            </div>
+          </button>
+
+          <button onclick="openView('handstand')" class="btn-press surface-card rounded-2xl p-4 flex flex-col items-start justify-between min-h-[112px] text-left">
+            <div class="w-10 h-10 rounded-xl bg-white/8 border border-white/20 flex items-center justify-center text-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 20V8m0 0l-4-4m4 4l4-4M8 20h8M12 13a2 2 0 100 4 2 2 0 000-4z" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-sm text-white tracking-wide">CÂY CHUỐI NGƯỢC</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">3 lần • Giới hạn thời gian</div>
+            </div>
+          </button>
+
+          <button onclick="openView('streak')" class="btn-press surface-card rounded-2xl p-4 flex flex-col items-start justify-between min-h-[112px] text-left">
+            <div class="w-10 h-10 rounded-xl bg-white/8 border border-white/20 flex items-center justify-center text-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-sm text-white tracking-wide">CHUỖI KỶ LUẬT</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">Theo dõi từ 18/12/2026</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <footer class="text-center text-[11px] text-zinc-500 pt-1">
+        Cắt trạng thái trì trệ trong 30 giây • Bấm là làm ngay
+      </footer>
+    </section>
+
+    <!-- ==================== VIEW: MANTRA LOOP (20 NÓI + 30 NGHĨ) ==================== -->
+    <section id="view-mantra" class="hidden flex-1 flex flex-col justify-between gap-4">
+      <div class="flex items-center justify-between">
+        <button onclick="openView('home')" class="btn-press w-10 h-10 rounded-full surface-card flex items-center justify-center text-white" aria-label="Quay lại">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="text-center">
+          <div class="text-xs font-bold tracking-widest uppercase text-white">LẶP SUY NGHĨ</div>
+          <div id="mantraTotalProgressText" class="text-xs text-zinc-400 tabular-nums mt-0.5">Tổng tiến độ: 0 / 50</div>
+        </div>
+        <button onclick="resetMantraSession()" class="btn-press px-3 py-1.5 rounded-full surface-card text-xs text-zinc-300 font-medium">
+          Làm lại
+        </button>
+      </div>
+
+      <!-- Two-Phase Progress -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="phaseSpeakTab" onclick="setMantraPhase('speak')" class="btn-press rounded-xl p-3 text-left border transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider">1. Nói thành tiếng</span>
+            <svg id="speakCheckBadge" class="hidden w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="mt-1 flex items-baseline gap-1 tabular-nums">
+            <span id="speakCountNum" class="text-2xl font-black">0</span>
+            <span class="text-xs opacity-70">/ 20 lần</span>
+          </div>
+          <div class="mt-2 h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
+            <div id="speakProgressBar" class="h-full bg-white rounded-full transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </button>
+
+        <button id="phaseThinkTab" onclick="setMantraPhase('think')" class="btn-press rounded-xl p-3 text-left border transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider">2. Nghĩ to trong đầu</span>
+            <svg id="thinkCheckBadge" class="hidden w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="mt-1 flex items-baseline gap-1 tabular-nums">
+            <span id="thinkCountNum" class="text-2xl font-black">0</span>
+            <span class="text-xs opacity-70">/ 30 lần</span>
+          </div>
+          <div class="mt-2 h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
+            <div id="thinkProgressBar" class="h-full bg-white rounded-full transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Exact Sentence -->
+      <div class="hero-card rounded-2xl p-5 space-y-3 text-center">
+        <div id="mantraModeLabel" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/30 text-xs font-bold text-white uppercase tracking-wider">
+          GIAI ĐOẠN 1: NÓI THÀNH TIẾNG (20 LẦN)
+        </div>
+        <p id="mantraSentence" class="text-[17px] leading-[1.55] font-semibold text-zinc-200">
+          “Tôi và AI sẽ có thể phối hợp, tìm ra cách kiếm <strong class="font-extrabold text-white">1 triệu đồng đến 2 triệu đồng 1 ngày</strong> và tôi sẽ kiếm được <strong class="font-extrabold text-white">1-2 triệu đồng ngày ổn định</strong>. <strong class="font-black text-white underline decoration-white/60 underline-offset-4">Tôi làm được. Luân GM làm được.</strong>”
+        </p>
+        <p id="mantraSubHint" class="text-xs text-zinc-400">
+          Đọc trọn câu với giọng dứt khoát, rồi chạm vòng tròn bên dưới để tính +1 lần.
+        </p>
+      </div>
+
+      <!-- Big Tap Ring + Auto Pace -->
+      <div class="flex flex-col items-center justify-center gap-4 py-1">
+        <div class="relative flex items-center justify-center">
+          <div id="mantraRippleHost" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+          <div class="absolute w-52 h-52 rounded-full border border-white/20 breathe-ring pointer-events-none"></div>
+          <button id="mantraTapBtn" onclick="tapMantra()" class="btn-press relative w-44 h-44 rounded-full bg-[#0a0a0c] border-2 border-white shadow-[0_0_36px_rgba(255,255,255,0.16)] flex flex-col items-center justify-center gap-1">
+            <span id="mantraBigCounter" class="text-5xl font-black text-white tabular-nums">0</span>
+            <span id="mantraBigTarget" class="text-xs font-bold uppercase tracking-widest text-zinc-300">/ 20 LẦN NÓI</span>
+            <span class="text-[11px] text-zinc-500 mt-1">CHẠM ĐỂ ĐẾM +1</span>
+          </button>
+        </div>
+
+        <button id="autoPaceBtn" onclick="toggleMantraAutoPace()" class="btn-press px-4 py-2 rounded-full surface-card text-xs font-semibold text-zinc-300 flex items-center gap-2">
+          <span id="autoPaceDot" class="w-2 h-2 rounded-full bg-zinc-600"></span>
+          <span id="autoPaceLabel">Tự chạy nhịp (5s/lần): TẮT</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SIUUU CR7 ==================== -->
+    <section id="view-siuuu" class="hidden flex-1 flex flex-col justify-between gap-4">
+      <div class="flex items-center justify-between">
+        <button onclick="exitSiuuu()" class="btn-press w-10 h-10 rounded-full surface-card flex items-center justify-center text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="text-xs font-bold tracking-widest uppercase text-white">CHẾ ĐỘ CR7 • SIUUU!</div>
+        <div class="text-xs font-semibold text-zinc-400 tabular-nums">Hôm nay: <span id="siuuuTodayCount" class="text-white font-bold">0</span></div>
+      </div>
+
+      <div class="flex-1 flex flex-col items-center justify-center text-center relative">
+        <div id="siuuuRippleContainer" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+
+        <!-- Idle State -->
+        <div id="siuuuIdleState" class="space-y-6 w-full flex flex-col items-center">
+          <div class="w-48 h-48 rounded-full border-2 border-white/60 bg-[#0a0a0c] flex flex-col items-center justify-center shadow-[0_0_45px_rgba(255,255,255,0.14)]">
+            <svg class="w-9 h-9 text-white mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+            </svg>
+            <span class="text-2xl font-black tracking-wider text-white">SIUUU!</span>
+            <span class="text-xs text-zinc-400 mt-1 font-semibold">SẴN SÀNG BẬT NHẢY</span>
+          </div>
+          <p class="text-sm text-zinc-300 max-w-xs leading-relaxed">
+            Đứng thẳng dậy. Bấm nút dưới để đếm <strong class="text-white">3 – 2 – 1</strong>, bật nhảy xoay người và hô vang <strong class="text-white">SIUUU!</strong>
+          </p>
+        </div>
+
+        <!-- Countdown State -->
+        <div id="siuuuCountdownState" class="hidden space-y-5 flex flex-col items-center">
+          <div class="text-xs font-bold uppercase tracking-[0.22em] text-zinc-300">CHUẨN BỊ BẬT NHẢY</div>
+          <div class="relative w-52 h-52 rounded-full border-2 border-white flex items-center justify-center shadow-[0_0_55px_rgba(255,255,255,0.28)]">
+            <div class="absolute inset-3 rounded-full border border-white/30 animate-ping"></div>
+            <span id="siuuuCountdownNum" class="text-8xl font-black text-white tabular-nums">3</span>
+          </div>
+          <div class="text-xs text-zinc-400">Hít sâu — Dồn lực vào chân...</div>
+        </div>
+
+        <!-- Burst State -->
+        <div id="siuuuBurstState" class="hidden space-y-5 flex flex-col items-center">
+          <div class="animate-burst text-center">
+            <div class="text-6xl sm:text-7xl font-black italic tracking-tight text-white drop-shadow-[0_0_32px_rgba(255,255,255,0.65)]">
+              SIUUU!
+            </div>
+            <div class="mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-black text-xs font-black">
+              +1 KÍCH HOẠT NĂNG LƯỢNG ĐỈNH
+            </div>
+          </div>
+          <p class="text-sm font-semibold text-zinc-200 max-w-xs">
+            “Tôi làm được. Luân GM làm được!”
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="siuuuStartBtn" onclick="startSiuuuSequence()" class="btn-press w-full py-4 rounded-2xl bg-white text-black font-black text-base tracking-wide shadow-[0_0_24px_rgba(255,255,255,0.22)]">
+          BẮT ĐẦU ĐẾM NGƯỢC 3–2–1
+        </button>
+        <button id="siuuuInstantBtn" onclick="triggerSiuuuBurst()" class="btn-press w-full py-3 rounded-2xl surface-card text-zinc-300 font-bold text-sm">
+          Hô SIUUU ngay lập tức (không cần đếm)
+        </button>
+        <button id="siuuuCancelBtn" onclick="resetSiuuu()" class="hidden btn-press w-full py-3.5 rounded-2xl surface-card text-zinc-300 font-bold text-sm">
+          HỦY ĐẾM NGƯỢC
+        </button>
+        <div id="siuuuPostBtns" class="hidden grid grid-cols-2 gap-3">
+          <button onclick="startSiuuuSequence()" class="btn-press py-4 rounded-2xl surface-card border border-white/40 text-white font-bold text-sm">
+            SIUUU LẠI
+          </button>
+          <button onclick="openView('home')" class="btn-press py-4 rounded-2xl bg-white text-black font-black text-sm">
+            XONG • VỀ MÀN CHÍNH
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: CLAP CHAIN (VỖ TAY CÓ GIỚI HẠN THỜI GIAN) ==================== -->
+    <section id="view-clap" class="hidden flex-1 flex flex-col justify-between gap-4">
+      <div class="flex items-center justify-between">
+        <button onclick="exitClap()" class="btn-press w-10 h-10 rounded-full surface-card flex items-center justify-center text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="text-xs font-bold tracking-widest uppercase text-white">VỖ TAY • GIỚI HẠN THỜI GIAN</div>
+        <button onclick="resetClap()" class="btn-press px-3 py-1.5 rounded-full surface-card text-xs text-zinc-300">Đặt lại</button>
+      </div>
+
+      <!-- Countdown Clock Header Card -->
+      <div class="surface-card rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span id="clapTimerLabel" class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">ĐỒNG HỒ ĐẾM NGƯỢC</span>
+          <span id="clapTimerStatus" class="text-[11px] font-bold uppercase tracking-wider text-zinc-300">CHẠM ĐỂ BẮT ĐẦU</span>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span id="clapTimeText" class="text-4xl font-black text-white tabular-nums">00:20</span>
+          <span class="text-sm font-semibold text-zinc-400 tabular-nums">Đã vỗ: <strong id="clapCountNum" class="text-white text-xl font-black">0</strong> nhịp</span>
+        </div>
+        <div class="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
+          <div id="clapTimeBar" class="h-full bg-white rounded-full transition-all duration-200" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- Tap Arena -->
+      <button id="clapTapArea" onclick="tapClap()" class="btn-press flex-1 rounded-3xl hero-card flex flex-col items-center justify-center gap-4 p-6 relative overflow-hidden">
+        <div id="clapRippleHost" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+
+        <div class="w-24 h-24 rounded-full bg-white/10 border border-white/40 flex items-center justify-center text-white">
+          <svg class="w-11 h-11" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
+          </svg>
+        </div>
+
+        <!-- Equalizer Bars (Monochrome White) -->
+        <div id="clapEqBars" class="flex items-end justify-center gap-1.5 h-10">
+          <span class="eq-bar w-1.5 bg-white/40 rounded-full" style="height: 10px"></span>
+          <span class="eq-bar w-1.5 bg-white/60 rounded-full" style="height: 18px"></span>
+          <span class="eq-bar w-1.5 bg-white rounded-full" style="height: 28px"></span>
+          <span class="eq-bar w-1.5 bg-white/75 rounded-full" style="height: 16px"></span>
+          <span class="eq-bar w-1.5 bg-white rounded-full" style="height: 32px"></span>
+          <span class="eq-bar w-1.5 bg-white/60 rounded-full" style="height: 20px"></span>
+          <span class="eq-bar w-1.5 bg-white/40 rounded-full" style="height: 12px"></span>
+        </div>
+
+        <div id="clapArenaHint" class="text-xs font-semibold tracking-wide text-zinc-200 text-center">
+          CHẠM LIÊN TỤC VÀO ĐÂY &amp; VỖ TAY THẬT HẾT TỐC LỰC
+        </div>
+      </button>
+
+      <!-- Time Presets & Done -->
+      <div class="space-y-2.5">
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="setClapDuration(15)" data-clap-preset="15" class="clap-preset btn-press py-2.5 rounded-xl surface-card text-xs font-bold">15 giây</button>
+          <button onclick="setClapDuration(20)" data-clap-preset="20" class="clap-preset btn-press py-2.5 rounded-xl surface-card text-xs font-bold">20 giây</button>
+          <button onclick="setClapDuration(30)" data-clap-preset="30" class="clap-preset btn-press py-2.5 rounded-xl surface-card text-xs font-bold">30 giây</button>
+        </div>
+        <button onclick="exitClap()" class="btn-press w-full py-3.5 rounded-2xl bg-white text-black font-black text-sm">
+          CHỐT NĂNG LƯỢNG &amp; QUAY LẠI
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PUSH-UP (TỐI THIỂU 20 LẦN) ==================== -->
+    <section id="view-pushup" class="hidden flex-1 flex flex-col justify-between gap-4">
+      <div class="flex items-center justify-between">
+        <button onclick="openView('home')" class="btn-press w-10 h-10 rounded-full surface-card flex items-center justify-center text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="text-center">
+          <div class="text-xs font-bold tracking-widest uppercase text-white">CHỐNG ĐẨY</div>
+          <div class="text-[11px] text-zinc-400">Yêu cầu tối thiểu 20 lần</div>
+        </div>
+        <button onclick="resetPushupSet()" class="btn-press px-3 py-1.5 rounded-full surface-card text-xs text-zinc-300">Đặt lại</button>
+      </div>
+
+      <!-- Huge Floor Touch Pad -->
+      <div class="flex-1 flex items-center justify-center">
+        <button onclick="tapPushup()" class="btn-press w-full aspect-square max-w-[340px] rounded-full bg-[#0a0a0c] border-2 border-white shadow-[0_0_40px_rgba(255,255,255,0.14)] flex flex-col items-center justify-center gap-2 relative overflow-hidden">
+          <div id="pushupRippleHost" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+          <span id="pushupCountNum" class="text-7xl font-black text-white tabular-nums leading-none">0</span>
+          <span class="text-xl font-bold text-zinc-300 tabular-nums">/ <span id="pushupTargetNum">20</span></span>
+          <span id="pushupStatusHint" class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mt-2 px-6 text-center">
+            Đặt điện thoại xuống sàn • Chạm mỗi lần xuống
+          </span>
+        </button>
+      </div>
+
+      <!-- Target Presets (Minimum 20) & Finish -->
+      <div class="space-y-2.5">
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="setPushupTarget(20)" data-pushup-preset="20" class="pushup-preset btn-press py-2.5 rounded-xl surface-card text-xs font-bold">20</button>
+          <button onclick="setPushupTarget(30)" data-pushup-preset="30" class="pushup-preset btn-press py-2.5 rounded-xl surface-card text-xs font-bold">30</button>
+          <button onclick="setPushupTarget(40)" data-pushup-preset="40" class="pushup-preset btn-press py-2.5 rounded-xl surface-card text-xs font-bold">40</button>
+          <button onclick="setPushupTarget(50)" data-pushup-preset="50" class="pushup-preset btn-press py-2.5 rounded-xl surface-card text-xs font-bold">50</button>
+        </div>
+        <button id="pushupFinishBtn" onclick="finishPushupSet()" class="btn-press w-full py-3.5 rounded-2xl surface-card text-zinc-300 font-bold text-sm">
+          CÒN 20 CÁI NỮA (TỐI THIỂU 20)
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: HANDSTAND (3 LẦN CÓ GIỚI HẠN THỜI GIAN) ==================== -->
+    <section id="view-handstand" class="hidden flex-1 flex flex-col justify-between gap-4">
+      <div class="flex items-center justify-between">
+        <button onclick="exitHandstand()" class="btn-press w-10 h-10 rounded-full surface-card flex items-center justify-center text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="text-center">
+          <div class="text-xs font-bold tracking-widest uppercase text-white">CÂY CHUỐI NGƯỢC</div>
+          <div id="handstandRoundHeader" class="text-[11px] text-zinc-400 tabular-nums mt-0.5">Hoàn thành: 0 / 3 lần</div>
+        </div>
+        <button onclick="resetHandstandAll()" class="btn-press px-3 py-1.5 rounded-full surface-card text-xs text-zinc-300">Đặt lại</button>
+      </div>
+
+      <!-- 3-Round Progress Bar -->
+      <div class="grid grid-cols-3 gap-2">
+        <div id="hsRoundPill1" class="rounded-xl p-2.5 text-center border text-xs font-bold tabular-nums">LẦN 1</div>
+        <div id="hsRoundPill2" class="rounded-xl p-2.5 text-center border text-xs font-bold tabular-nums">LẦN 2</div>
+        <div id="hsRoundPill3" class="rounded-xl p-2.5 text-center border text-xs font-bold tabular-nums">LẦN 3</div>
+      </div>
+
+      <!-- Circular SVG Timer -->
+      <div class="flex-1 flex flex-col items-center justify-center gap-4">
+        <div class="relative w-60 h-60 flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10" />
+            <circle id="handstandProgressCircle" cx="110" cy="110" r="96" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.25s linear;" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+            <span id="handstandPhaseBadge" class="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-1">LẦN 1 / 3 • SẴN SÀNG</span>
+            <span id="handstandTimeText" class="text-6xl font-black text-white tabular-nums">00:20</span>
+            <span class="text-[11px] text-zinc-400 mt-2">GIỮ THĂNG BẰNG • DỰA TƯỜNG</span>
+          </div>
+        </div>
+
+        <div class="px-4 py-2 rounded-full surface-card text-xs text-zinc-300 flex items-center gap-2">
+          <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+          <span>Thở đều • Dừng ngay nếu chóng mặt</span>
+        </div>
+      </div>
+
+      <!-- Duration Presets per Set & Controls -->
+      <div class="space-y-2.5">
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="setHandstandDuration(15)" data-hs-preset="15" class="hs-preset btn-press py-2.5 rounded-xl surface-card text-xs font-bold">15s/lần</button>
+          <button onclick="setHandstandDuration(20)" data-hs-preset="20" class="hs-preset btn-press py-2.5 rounded-xl surface-card text-xs font-bold">20s/lần</button>
+          <button onclick="setHandstandDuration(30)" data-hs-preset="30" class="hs-preset btn-press py-2.5 rounded-xl surface-card text-xs font-bold">30s/lần</button>
+          <button onclick="setHandstandDuration(45)" data-hs-preset="45" class="hs-preset btn-press py-2.5 rounded-xl surface-card text-xs font-bold">45s/lần</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="handstandToggleBtn" onclick="toggleHandstandTimer()" class="btn-press py-4 rounded-2xl bg-white text-black font-black text-sm">
+            BẮT ĐẦU LẦN 1 (5s)
+          </button>
+          <button onclick="exitHandstand()" class="btn-press py-4 rounded-2xl surface-card text-white font-bold text-sm">
+            QUAY LẠI
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: STREAK (CHUỖI KỶ LUẬT) ==================== -->
+    <section id="view-streak" class="hidden flex-1 flex flex-col justify-between gap-4">
+      <div class="flex items-center justify-between">
+        <button onclick="openView('home')" class="btn-press w-10 h-10 rounded-full surface-card flex items-center justify-center text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="text-xs font-bold tracking-widest uppercase text-white">CHUỖI KỶ LUẬT • TỪ 18/12/2026</div>
+        <div class="w-10"></div>
+      </div>
+
+      <!-- Summary Stat Cards -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="surface-card rounded-2xl p-3.5 text-center">
+          <div id="streakDaysTotal" class="text-2xl font-black text-white tabular-nums">0</div>
+          <div class="text-[11px] text-zinc-400 mt-1">Ngày giữ lửa</div>
+        </div>
+        <div class="surface-card rounded-2xl p-3.5 text-center">
+          <div id="streakMantraTotal" class="text-2xl font-black text-white tabular-nums">0</div>
+          <div class="text-[11px] text-zinc-400 mt-1">Lượt lặp câu</div>
+        </div>
+        <div class="surface-card rounded-2xl p-3.5 text-center">
+          <div id="streakSiuuuTotal" class="text-2xl font-black text-white tabular-nums">0</div>
+          <div class="text-[11px] text-zinc-400 mt-1">Lần SIUUU</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="surface-card rounded-2xl p-3.5 flex items-center justify-between">
+          <span class="text-xs text-zinc-400">Tổng Chống đẩy</span>
+          <strong id="streakPushupTotal" class="text-lg font-black text-white tabular-nums">0</strong>
+        </div>
+        <div class="surface-card rounded-2xl p-3.5 flex items-center justify-between">
+          <span class="text-xs text-zinc-400">Tổng Cây chuối</span>
+          <strong id="streakHandstandTotal" class="text-lg font-black text-white tabular-nums">0 lần</strong>
+        </div>
+      </div>
+
+      <!-- 30-Day Franklin Discipline Grid -->
+      <div class="surface-card rounded-2xl p-4 space-y-3 flex-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-white">Bảng 30 ngày đầu tiên</span>
+          <span class="text-[11px] text-zinc-400">Ô trắng = Có hành động</span>
+        </div>
+        <div id="streakGrid" class="grid grid-cols-6 gap-2"></div>
+      </div>
+
+      <div class="hero-card rounded-2xl p-4 text-center text-xs font-semibold text-zinc-300 leading-relaxed">
+        “Tôi và AI sẽ phối hợp, tìm ra cách kiếm 1-2 triệu đồng ngày ổn định. <strong class="text-white">Tôi làm được. Luân GM làm được.</strong>”
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SETTINGS (TÙY CHỈNH NHANH) ==================== -->
+    <section id="view-settings" class="hidden flex-1 flex flex-col justify-between gap-4">
+      <div class="flex items-center justify-between">
+        <button onclick="openView('home')" class="btn-press w-10 h-10 rounded-full surface-card flex items-center justify-center text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="text-xs font-bold tracking-widest uppercase text-white">TÙY CHỈNH NHANH</div>
+        <div class="w-10"></div>
+      </div>
+
+      <div class="space-y-3 flex-1">
+        <div class="surface-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-sm font-bold text-white">Âm thanh kích hoạt</div>
+            <div class="text-xs text-zinc-400">Tiếng đếm ngược, SIUUU, vỗ tay</div>
+          </div>
+          <button id="settingsSoundSwitch" onclick="toggleSound()" class="w-14 h-8 rounded-full p-1 transition-colors flex items-center">
+            <span class="w-6 h-6 rounded-full shadow transition-transform"></span>
+          </button>
+        </div>
+
+        <div class="surface-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-sm font-bold text-white">Rung phản hồi (Mobile)</div>
+            <div class="text-xs text-zinc-400">Rung nhẹ mỗi lần chạm hoặc hô SIUUU</div>
+          </div>
+          <button id="settingsVibrateSwitch" onclick="toggleVibrate()" class="w-14 h-8 rounded-full p-1 transition-colors flex items-center">
+            <span class="w-6 h-6 rounded-full shadow transition-transform"></span>
+          </button>
+        </div>
+
+        <div class="surface-card rounded-2xl p-4 space-y-2 text-xs text-zinc-400">
+          <div class="text-sm font-bold text-white">Định mức kỷ luật cố định</div>
+          <div>• Lặp suy nghĩ: <strong class="text-white">20 lần Nói to + 30 lần Nghĩ to</strong></div>
+          <div>• Chống đẩy: <strong class="text-white">Tối thiểu 20 lần / hiệp</strong></div>
+          <div>• Cây chuối ngược: <strong class="text-white">3 lần / phiên (có giới hạn thời gian)</strong></div>
+          <div>• Vỗ tay: <strong class="text-white">Chạy theo đồng hồ đếm ngược</strong></div>
+        </div>
+
+        <div class="surface-card rounded-2xl p-4 space-y-3">
+          <div class="text-sm font-bold text-white">Dữ liệu lưu trên thiết bị</div>
+          <button onclick="clearTodayOnly()" class="btn-press w-full py-2.5 rounded-xl bg-white/5 border border-white/15 text-xs font-semibold text-zinc-300">
+            Đặt lại số liệu ngày hôm nay
+          </button>
+        </div>
+      </div>
+
+      <button onclick="openView('home')" class="btn-press w-full py-4 rounded-2xl bg-white text-black font-black text-sm">
+        LƯU &amp; QUAY LẠI
+      </button>
+    </section>
+
+  </div>
+
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEY = 'luan_gm_action_v2';
+    const START_DATE_ISO = '2026-12-18';
+
+    const DEFAULT_STATE = {
+      sound: true,
+      vibrate: true,
+      pushupTarget: 20,
+      clapDuration: 20,
+      handstandDuration: 20,
+      days: {}
+    };
+
+    let state = loadState();
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDayNumberFromAnchor() {
+      const start = new Date(START_DATE_ISO + 'T00:00:00');
+      const today = new Date(getTodayISO() + 'T00:00:00');
+      const diffDays = Math.floor((today - start) / (1000 * 60 * 60 * 24)) + 1;
+      return Math.max(1, diffDays);
+    }
+
+    function formatDateVN(iso) {
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const merged = { ...structuredClone(DEFAULT_STATE), ...parsed, days: parsed.days || {} };
+        if (merged.pushupTarget < 20) merged.pushupTarget = 20;
+        return merged;
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getTodayData() {
+      const key = getTodayISO();
+      if (!state.days[key]) {
+        state.days[key] = { speak: 0, think: 0, siuuu: 0, clap: 0, pushup: 0, handstandSets: 0, handstandSec: 0 };
+      }
+      if (typeof state.days[key].handstandSets !== 'number') {
+        state.days[key].handstandSets = 0;
+      }
+      return state.days[key];
+    }
+
+    // ==================== WEB AUDIO ENGINE (100% OFFLINE) ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!state.sound) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq = 520, duration = 0.08, type = 'sine', gainPeak = 0.14) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playClapSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const bufferSize = Math.floor(ctx.sampleRate * 0.09);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.018));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1400, now);
+      filter.Q.setValueAtTime(1.1, now);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+    }
+
+    function playVictoryFanfare() {
+      if (!state.sound) return;
+      playTone(523.25, 0.12, 'triangle', 0.18);
+      setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.18), 90);
+      setTimeout(() => playTone(783.99, 0.18, 'triangle', 0.2), 180);
+      setTimeout(() => playTone(1046.5, 0.35, 'triangle', 0.22), 280);
+    }
+
+    function playSiuuuExplosion() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const sub = ctx.createOscillator();
+      const subGain = ctx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(130, now);
+      sub.frequency.exponentialRampToValueAtTime(42, now + 0.45);
+      subGain.gain.setValueAtTime(0.35, now);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      sub.connect(subGain);
+      subGain.connect(ctx.destination);
+      sub.start(now);
+      sub.stop(now + 0.5);
+      playVictoryFanfare();
+    }
+
+    function triggerVibrate(pattern = 25) {
+      if (state.vibrate && navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch (e) {}
+      }
+    }
+
+    function triggerScreenFlash() {
+      const el = document.getElementById('flashOverlay');
+      el.classList.remove('flash-overlay');
+      void el.offsetWidth;
+      el.classList.add('flash-overlay');
+    }
+
+    function spawnRipple(hostEl) {
+      if (!hostEl) return;
+      const ring = document.createElement('div');
+      ring.className = 'absolute w-40 h-40 rounded-full border-2 border-white/75 animate-ring pointer-events-none';
+      hostEl.appendChild(ring);
+      setTimeout(() => ring.remove(), 650);
+    }
+
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // ==================== NAVIGATION ====================
+    const VIEWS = ['home', 'mantra', 'siuuu', 'clap', 'pushup', 'handstand', 'streak', 'settings'];
+
+    function openView(name) {
+      if (name !== 'mantra') stopMantraAutoPace();
+      if (name !== 'siuuu') clearSiuuuTimers();
+      if (name !== 'clap') stopClapTimer();
+      if (name !== 'handstand') pauseHandstandTimer();
+
+      VIEWS.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== name);
+      });
+
+      if (name === 'home') renderHome();
+      if (name === 'mantra') renderMantra();
+      if (name === 'siuuu') renderSiuuuHeader();
+      if (name === 'clap') renderClap();
+      if (name === 'pushup') renderPushup();
+      if (name === 'handstand') renderHandstand();
+      if (name === 'streak') renderStreak();
+      if (name === 'settings') renderSettings();
+    }
+
+    // ==================== HOME RENDER ====================
+    function renderHome() {
+      const dayNum = String(getDayNumberFromAnchor()).padStart(2, '0');
+      const todayLabel = formatDateVN(getTodayISO());
+      document.getElementById('homeDayBadge').textContent = `NGÀY ${dayNum} • ${todayLabel}`;
+
+      const td = getTodayData();
+      const totalMantra = Math.min(20, td.speak) + Math.min(30, td.think);
+      document.getElementById('homeMantraBadge').textContent = `Hôm nay: ${totalMantra}/50`;
+      document.getElementById('homeMantraPill').textContent = `${totalMantra}/50`;
+      document.getElementById('homeStatSiuuu').textContent = td.siuuu;
+      document.getElementById('homeStatPushup').textContent = td.pushup;
+      document.getElementById('homeStatClap').textContent = td.clap;
+      document.getElementById('homeStatHandstand').textContent = `${td.handstandSets}/3`;
+
+      const soundBtn = document.getElementById('soundToggleBtn');
+      if (state.sound) {
+        soundBtn.className = 'btn-press w-10 h-10 rounded-full surface-card flex items-center justify-center text-white';
+        soundBtn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>`;
+      } else {
+        soundBtn.className = 'btn-press w-10 h-10 rounded-full surface-card flex items-center justify-center text-zinc-500';
+        soundBtn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/></svg>`;
+      }
+    }
+
+    // ==================== MANTRA LOOP (20 NÓI + 30 NGHĨ) ====================
+    let mantraPhase = 'speak';
+    let mantraAutoTimer = null;
+
+    function setMantraPhase(phase) {
+      mantraPhase = phase;
+      renderMantra();
+    }
+
+    function renderMantra() {
+      const td = getTodayData();
+      const speakDone = Math.min(20, td.speak);
+      const thinkDone = Math.min(30, td.think);
+      const totalDone = speakDone + thinkDone;
+
+      document.getElementById('mantraTotalProgressText').textContent = `Tổng tiến độ: ${totalDone} / 50`;
+      document.getElementById('speakCountNum').textContent = td.speak;
+      document.getElementById('thinkCountNum').textContent = td.think;
+      document.getElementById('speakProgressBar').style.width = `${(speakDone / 20) * 100}%`;
+      document.getElementById('thinkProgressBar').style.width = `${(thinkDone / 30) * 100}%`;
+
+      document.getElementById('speakCheckBadge').classList.toggle('hidden', td.speak < 20);
+      document.getElementById('thinkCheckBadge').classList.toggle('hidden', td.think < 30);
+
+      const speakTab = document.getElementById('phaseSpeakTab');
+      const thinkTab = document.getElementById('phaseThinkTab');
+
+      if (mantraPhase === 'speak') {
+        speakTab.className = 'btn-press rounded-xl p-3 text-left border border-white bg-white/12 text-white';
+        thinkTab.className = 'btn-press rounded-xl p-3 text-left border border-white/12 bg-[#0a0a0c] text-zinc-400';
+
+        document.getElementById('mantraModeLabel').textContent = 'GIAI ĐOẠN 1: NÓI THÀNH TIẾNG (20 LẦN)';
+        document.getElementById('mantraSubHint').textContent = td.speak >= 20
+          ? 'Đã hoàn thành 20/20 lần nói! Chuyển sang Nghĩ to trong đầu hoặc bấm tiếp tục.'
+          : 'Đọc thành tiếng rõ ràng, dứt khoát rồi chạm vòng tròn dưới để đếm +1.';
+        document.getElementById('mantraBigCounter').textContent = td.speak;
+        document.getElementById('mantraBigTarget').textContent = '/ 20 LẦN NÓI';
+      } else {
+        thinkTab.className = 'btn-press rounded-xl p-3 text-left border border-white bg-white/12 text-white';
+        speakTab.className = 'btn-press rounded-xl p-3 text-left border border-white/12 bg-[#0a0a0c] text-zinc-400';
+
+        document.getElementById('mantraModeLabel').textContent = 'GIAI ĐOẠN 2: SUY NGHĨ TO TRONG ĐẦU (30 LẦN)';
+        document.getElementById('mantraSubHint').textContent = td.think >= 30
+          ? 'Xuất sắc! Hoàn thành trọn vẹn 20 Nói + 30 Nghĩ to trong đầu hôm nay!'
+          : 'Nhắm hờ mắt hoặc nhìn thẳng câu neo, vang lên thật to trong tâm trí rồi chạm +1.';
+        document.getElementById('mantraBigCounter').textContent = td.think;
+        document.getElementById('mantraBigTarget').textContent = '/ 30 LẦN NGHĨ';
+      }
+    }
+
+    function tapMantra() {
+      const td = getTodayData();
+      spawnRipple(document.getElementById('mantraRippleHost'));
+      triggerVibrate(22);
+
+      if (mantraPhase === 'speak') {
+        td.speak += 1;
+        if (td.speak === 20) {
+          playVictoryFanfare();
+          triggerScreenFlash();
+          triggerVibrate([60, 50, 80]);
+          saveState();
+          renderMantra();
+          setTimeout(() => {
+            if (mantraPhase === 'speak') {
+              mantraPhase = 'think';
+              renderMantra();
+            }
+          }, 850);
+          return;
+        } else {
+          playTone(540 + Math.min(td.speak, 20) * 12, 0.08, 'sine', 0.14);
+        }
+      } else {
+        td.think += 1;
+        if (td.think === 30) {
+          playVictoryFanfare();
+          triggerScreenFlash();
+          triggerVibrate([70, 50, 110]);
+          stopMantraAutoPace();
+        } else {
+          playTone(460 + Math.min(td.think, 30) * 10, 0.08, 'triangle', 0.13);
+        }
+      }
+      saveState();
+      renderMantra();
+    }
+
+    function resetMantraSession() {
+      const td = getTodayData();
+      td.speak = 0;
+      td.think = 0;
+      mantraPhase = 'speak';
+      stopMantraAutoPace();
+      saveState();
+      renderMantra();
+    }
+
+    function toggleMantraAutoPace() {
+      if (mantraAutoTimer) {
+        stopMantraAutoPace();
+      } else {
+        document.getElementById('autoPaceDot').className = 'w-2 h-2 rounded-full bg-white animate-pulse';
+        document.getElementById('autoPaceLabel').textContent = 'Tự chạy nhịp (5s/lần): BẬT';
+        mantraAutoTimer = setInterval(() => {
+          const td = getTodayData();
+          if (mantraPhase === 'think' && td.think >= 30) {
+            stopMantraAutoPace();
+            return;
+          }
+          tapMantra();
+        }, 5000);
+      }
+    }
+
+    function stopMantraAutoPace() {
+      if (mantraAutoTimer) {
+        clearInterval(mantraAutoTimer);
+        mantraAutoTimer = null;
+      }
+      const dot = document.getElementById('autoPaceDot');
+      const label = document.getElementById('autoPaceLabel');
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-zinc-600';
+      if (label) label.textContent = 'Tự chạy nhịp (5s/lần): TẮT';
+    }
+
+    // ==================== SIUUU CR7 ====================
+    let siuuuInterval = null;
+
+    function renderSiuuuHeader() {
+      document.getElementById('siuuuTodayCount').textContent = getTodayData().siuuu;
+    }
+
+    function clearSiuuuTimers() {
+      if (siuuuInterval) {
+        clearInterval(siuuuInterval);
+        siuuuInterval = null;
+      }
+    }
+
+    function resetSiuuu() {
+      clearSiuuuTimers();
+      document.getElementById('siuuuIdleState').classList.remove('hidden');
+      document.getElementById('siuuuCountdownState').classList.add('hidden');
+      document.getElementById('siuuuBurstState').classList.add('hidden');
+
+      document.getElementById('siuuuStartBtn').classList.remove('hidden');
+      document.getElementById('siuuuInstantBtn').classList.remove('hidden');
+      document.getElementById('siuuuCancelBtn').classList.add('hidden');
+      document.getElementById('siuuuPostBtns').classList.add('hidden');
+      renderSiuuuHeader();
+    }
+
+    function exitSiuuu() {
+      resetSiuuu();
+      openView('home');
+    }
+
+    function startSiuuuSequence() {
+      clearSiuuuTimers();
+      let count = 3;
+      document.getElementById('siuuuIdleState').classList.add('hidden');
+      document.getElementById('siuuuBurstState').classList.add('hidden');
+      document.getElementById('siuuuCountdownState').classList.remove('hidden');
+
+      document.getElementById('siuuuStartBtn').classList.add('hidden');
+      document.getElementById('siuuuInstantBtn').classList.add('hidden');
+      document.getElementById('siuuuPostBtns').classList.add('hidden');
+      document.getElementById('siuuuCancelBtn').classList.remove('hidden');
+
+      document.getElementById('siuuuCountdownNum').textContent = count;
+      playTone(440, 0.12, 'triangle', 0.18);
+      triggerVibrate(35);
+
+      siuuuInterval = setInterval(() => {
+        count -= 1;
+        if (count > 0) {
+          document.getElementById('siuuuCountdownNum').textContent = count;
+          playTone(440 + (3 - count) * 120, 0.12, 'triangle', 0.2);
+          triggerVibrate(40);
+        } else {
+          clearSiuuuTimers();
+          triggerSiuuuBurst();
+        }
+      }, 850);
+    }
+
+    function triggerSiuuuBurst() {
+      clearSiuuuTimers();
+      const td = getTodayData();
+      td.siuuu += 1;
+      saveState();
+      renderSiuuuHeader();
+
+      document.getElementById('siuuuIdleState').classList.add('hidden');
+      document.getElementById('siuuuCountdownState').classList.add('hidden');
+      document.getElementById('siuuuBurstState').classList.remove('hidden');
+
+      document.getElementById('siuuuStartBtn').classList.add('hidden');
+      document.getElementById('siuuuInstantBtn').classList.add('hidden');
+      document.getElementById('siuuuCancelBtn').classList.add('hidden');
+      document.getElementById('siuuuPostBtns').classList.remove('hidden');
+
+      triggerScreenFlash();
+      playSiuuuExplosion();
+      triggerVibrate([80, 40, 140]);
+      spawnRipple(document.getElementById('siuuuRippleContainer'));
+    }
+
+    // ==================== CLAP CHAIN (VỖ TAY GIỚI HẠN THỜI GIAN) ====================
+    let clapSessionCount = 0;
+    let clapRemaining = state.clapDuration;
+    let clapTimer = null;
+    let clapStatus = 'idle'; // 'idle' | 'running' | 'done'
+
+    function renderClap() {
+      document.getElementById('clapCountNum').textContent = clapSessionCount;
+      document.getElementById('clapTimeText').textContent = formatMMSS(clapRemaining);
+      const pct = Math.max(0, (clapRemaining / state.clapDuration) * 100);
+      document.getElementById('clapTimeBar').style.width = `${pct}%`;
+
+      const statusEl = document.getElementById('clapTimerStatus');
+      const hintEl = document.getElementById('clapArenaHint');
+      if (clapStatus === 'idle') {
+        statusEl.textContent = 'CHẠM ĐỂ BẮT ĐẦU';
+        statusEl.className = 'text-[11px] font-bold uppercase tracking-wider text-zinc-400';
+        hintEl.textContent = 'CHẠM LIÊN TỤC VÀO ĐÂY & VỖ TAY THẬT HẾT TỐC LỰC';
+      } else if (clapStatus === 'running') {
+        statusEl.textContent = 'ĐANG CHẠY • VỖ LIÊN TỤC';
+        statusEl.className = 'text-[11px] font-bold uppercase tracking-wider text-white animate-pulse';
+        hintEl.textContent = 'GIỮ NHỊP CAO ĐỘ CHO TỚI KHI HẾT GIỜ!';
+      } else {
+        statusEl.textContent = 'HẾT GIỜ • ĐÃ CHỐT';
+        statusEl.className = 'text-[11px] font-bold uppercase tracking-wider text-white';
+        hintEl.textContent = `HOÀN THÀNH ${clapSessionCount} NHỊP TRONG ${state.clapDuration} GIÂY! BẤM ĐẶT LẠI ĐỂ LÀM HIỆP MỚI.`;
+      }
+
+      document.querySelectorAll('.clap-preset').forEach(btn => {
+        const val = Number(btn.getAttribute('data-clap-preset'));
+        btn.className = val === state.clapDuration
+          ? 'clap-preset btn-press py-2.5 rounded-xl bg-white text-black text-xs font-black'
+          : 'clap-preset btn-press py-2.5 rounded-xl surface-card text-zinc-300 text-xs font-bold';
+      });
+    }
+
+    function startClapCountdown() {
+      stopClapTimer();
+      clapStatus = 'running';
+      clapTimer = setInterval(() => {
+        clapRemaining -= 1;
+        if (clapRemaining <= 3 && clapRemaining > 0) {
+          playTone(680, 0.06, 'sine', 0.14);
+        }
+        if (clapRemaining <= 0) {
+          clapRemaining = 0;
+          stopClapTimer();
+          clapStatus = 'done';
+          triggerScreenFlash();
+          playVictoryFanfare();
+          triggerVibrate([80, 40, 110]);
+        }
+        renderClap();
+      }, 1000);
+    }
+
+    function stopClapTimer() {
+      if (clapTimer) {
+        clearInterval(clapTimer);
+        clapTimer = null;
+      }
+    }
+
+    function tapClap() {
+      if (clapStatus === 'done') return;
+      if (clapStatus === 'idle') {
+        clapRemaining = state.clapDuration;
+        startClapCountdown();
+      }
+
+      clapSessionCount += 1;
+      const td = getTodayData();
+      td.clap += 1;
+      saveState();
+
+      playClapSound();
+      triggerVibrate(20);
+      spawnRipple(document.getElementById('clapRippleHost'));
+
+      document.querySelectorAll('#clapEqBars .eq-bar').forEach(bar => {
+        bar.style.height = `${10 + Math.floor(Math.random() * 28)}px`;
+      });
+
+      renderClap();
+    }
+
+    function setClapDuration(sec) {
+      stopClapTimer();
+      state.clapDuration = sec;
+      clapRemaining = sec;
+      clapSessionCount = 0;
+      clapStatus = 'idle';
+      saveState();
+      renderClap();
+    }
+
+    function resetClap() {
+      stopClapTimer();
+      clapSessionCount = 0;
+      clapRemaining = state.clapDuration;
+      clapStatus = 'idle';
+      renderClap();
+    }
+
+    function exitClap() {
+      stopClapTimer();
+      openView('home');
+    }
+
+    // ==================== PUSH-UP (TỐI THIỂU 20 LẦN) ====================
+    let pushupSessionCount = 0;
+
+    function renderPushup() {
+      if (state.pushupTarget < 20) state.pushupTarget = 20;
+      document.getElementById('pushupCountNum').textContent = pushupSessionCount;
+      document.getElementById('pushupTargetNum').textContent = state.pushupTarget;
+
+      const finishBtn = document.getElementById('pushupFinishBtn');
+      const hintEl = document.getElementById('pushupStatusHint');
+      const remainingMin = Math.max(0, 20 - pushupSessionCount);
+
+      if (pushupSessionCount < 20) {
+        finishBtn.className = 'btn-press w-full py-3.5 rounded-2xl surface-card text-zinc-300 font-bold text-sm';
+        finishBtn.textContent = `CÒN ${remainingMin} CÁI NỮA (TỐI THIỂU 20)`;
+        hintEl.textContent = 'Đặt điện thoại xuống sàn • Chạm mỗi lần xuống';
+      } else if (pushupSessionCount < state.pushupTarget) {
+        finishBtn.className = 'btn-press w-full py-3.5 rounded-2xl bg-white/90 text-black font-black text-sm';
+        finishBtn.textContent = `ĐẠT MỨC TỐI THIỂU (${pushupSessionCount}/${state.pushupTarget}) • HOÀN THÀNH`;
+        hintEl.textContent = `Đã vượt mốc 20! Tiếp tục tới ${state.pushupTarget} cái!`;
+      } else {
+        finishBtn.className = 'btn-press w-full py-3.5 rounded-2xl bg-white text-black font-black text-sm shadow-[0_0_24px_rgba(255,255,255,0.22)]';
+        finishBtn.textContent = 'HOÀN THÀNH HIỆP ✓';
+        hintEl.textContent = 'XUẤT SẮC! ĐÃ HOÀN THÀNH MỤC TIÊU HIỆP NÀY!';
+      }
+
+      document.querySelectorAll('.pushup-preset').forEach(btn => {
+        const val = Number(btn.getAttribute('data-pushup-preset'));
+        btn.className = val === state.pushupTarget
+          ? 'pushup-preset btn-press py-2.5 rounded-xl bg-white text-black text-xs font-black'
+          : 'pushup-preset btn-press py-2.5 rounded-xl surface-card text-zinc-300 text-xs font-bold';
+      });
+    }
+
+    function tapPushup() {
+      pushupSessionCount += 1;
+      const td = getTodayData();
+      td.pushup += 1;
+      saveState();
+
+      triggerVibrate(30);
+      spawnRipple(document.getElementById('pushupRippleHost'));
+
+      if (pushupSessionCount === 20 || pushupSessionCount === state.pushupTarget) {
+        triggerScreenFlash();
+        playVictoryFanfare();
+        triggerVibrate([80, 50, 120]);
+      } else {
+        playTone(620, 0.07, 'sine', 0.16);
+      }
+      renderPushup();
+    }
+
+    function setPushupTarget(n) {
+      state.pushupTarget = Math.max(20, n);
+      saveState();
+      renderPushup();
+    }
+
+    function resetPushupSet() {
+      pushupSessionCount = 0;
+      renderPushup();
+    }
+
+    function finishPushupSet() {
+      if (pushupSessionCount < 20) {
+        triggerVibrate([40, 40, 40]);
+        playTone(300, 0.12, 'sawtooth', 0.12);
+        return;
+      }
+      pushupSessionCount = 0;
+      openView('home');
+    }
+
+    // ==================== HANDSTAND (3 LẦN CÓ GIỚI HẠN THỜI GIAN) ====================
+    const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 96; // 603.19
+    let hsTimer = null;
+    let hsMode = 'idle'; // 'idle' | 'prep' | 'hold' | 'paused' | 'round_done' | 'all_done'
+    let hsCurrentRound = 1; // 1..3
+    let hsCompletedRounds = 0; // 0..3 in current session
+    let hsRemaining = state.handstandDuration;
+    let hsPrepRemaining = 5;
+
+    function renderHandstand() {
+      document.getElementById('handstandRoundHeader').textContent = `Hoàn thành: ${hsCompletedRounds} / 3 lần`;
+
+      for (let i = 1; i <= 3; i++) {
+        const pill = document.getElementById(`hsRoundPill${i}`);
+        if (i <= hsCompletedRounds) {
+          pill.className = 'rounded-xl p-2.5 text-center border border-white bg-white text-black text-xs font-black tabular-nums';
+          pill.textContent = `LẦN ${i} ✓`;
+        } else if (i === hsCurrentRound && hsMode !== 'all_done') {
+          pill.className = 'rounded-xl p-2.5 text-center border border-white bg-white/12 text-white text-xs font-black tabular-nums';
+          pill.textContent = `LẦN ${i}`;
+        } else {
+          pill.className = 'rounded-xl p-2.5 text-center border border-white/12 bg-[#0a0a0c] text-zinc-500 text-xs font-bold tabular-nums';
+          pill.textContent = `LẦN ${i}`;
+        }
+      }
+
+      document.querySelectorAll('.hs-preset').forEach(btn => {
+        const val = Number(btn.getAttribute('data-hs-preset'));
+        btn.className = val === state.handstandDuration
+          ? 'hs-preset btn-press py-2.5 rounded-xl bg-white text-black text-xs font-black'
+          : 'hs-preset btn-press py-2.5 rounded-xl surface-card text-zinc-300 text-xs font-bold';
+      });
+
+      const circle = document.getElementById('handstandProgressCircle');
+      const badge = document.getElementById('handstandPhaseBadge');
+      const timeEl = document.getElementById('handstandTimeText');
+      const toggleBtn = document.getElementById('handstandToggleBtn');
+
+      if (hsMode === 'idle') {
+        hsRemaining = state.handstandDuration;
+        badge.textContent = `LẦN ${hsCurrentRound} / 3 • SẴN SÀNG`;
+        timeEl.textContent = formatMMSS(hsRemaining);
+        circle.style.strokeDashoffset = 0;
+        toggleBtn.textContent = `BẮT ĐẦU LẦN ${hsCurrentRound} (5s)`;
+      } else if (hsMode === 'prep') {
+        badge.textContent = `LẦN ${hsCurrentRound} / 3 • VÀO TƯ THẾ`;
+        timeEl.textContent = `00:0${hsPrepRemaining}`;
+        circle.style.strokeDashoffset = CIRCLE_CIRCUMFERENCE * (1 - hsPrepRemaining / 5);
+        toggleBtn.textContent = 'TẠM DỪNG';
+      } else if (hsMode === 'hold') {
+        badge.textContent = `LẦN ${hsCurrentRound} / 3 • GIỮ VỮNG`;
+        timeEl.textContent = formatMMSS(hsRemaining);
+        circle.style.strokeDashoffset = CIRCLE_CIRCUMFERENCE * (1 - hsRemaining / state.handstandDuration);
+        toggleBtn.textContent = 'TẠM DỪNG';
+      } else if (hsMode === 'paused') {
+        badge.textContent = `LẦN ${hsCurrentRound} / 3 • TẠM DỪNG`;
+        timeEl.textContent = formatMMSS(hsRemaining);
+        toggleBtn.textContent = 'TIẾP TỤC';
+      } else if (hsMode === 'round_done') {
+        badge.textContent = `XONG LẦN ${hsCompletedRounds} / 3`;
+        timeEl.textContent = '00:00';
+        circle.style.strokeDashoffset = CIRCLE_CIRCUMFERENCE;
+        toggleBtn.textContent = `BẮT ĐẦU LẦN ${hsCurrentRound} (5s)`;
+      } else if (hsMode === 'all_done') {
+        badge.textContent = 'HOÀN THÀNH 3 / 3 LẦN!';
+        timeEl.textContent = '3 / 3';
+        circle.style.strokeDashoffset = 0;
+        toggleBtn.textContent = 'LÀM LẠI 3 LẦN MỚI';
+      }
+    }
+
+    function setHandstandDuration(sec) {
+      pauseHandstandTimer();
+      state.handstandDuration = sec;
+      hsMode = 'idle';
+      hsRemaining = sec;
+      saveState();
+      renderHandstand();
+    }
+
+    function toggleHandstandTimer() {
+      if (hsMode === 'all_done') {
+        hsCompletedRounds = 0;
+        hsCurrentRound = 1;
+        hsMode = 'prep';
+        hsPrepRemaining = 5;
+        hsRemaining = state.handstandDuration;
+        playTone(440, 0.09, 'sine', 0.14);
+        startHandstandTick();
+      } else if (hsMode === 'idle' || hsMode === 'round_done') {
+        hsMode = 'prep';
+        hsPrepRemaining = 5;
+        hsRemaining = state.handstandDuration;
+        playTone(440, 0.09, 'sine', 0.14);
+        startHandstandTick();
+      } else if (hsMode === 'prep' || hsMode === 'hold') {
+        pauseHandstandTimer();
+        hsMode = 'paused';
+      } else if (hsMode === 'paused') {
+        hsMode = 'hold';
+        startHandstandTick();
+      }
+      renderHandstand();
+    }
+
+    function startHandstandTick() {
+      clearInterval(hsTimer);
+      hsTimer = setInterval(() => {
+        if (hsMode === 'prep') {
+          hsPrepRemaining -= 1;
+          if (hsPrepRemaining > 0) {
+            playTone(440, 0.07, 'sine', 0.12);
+          } else {
+            hsMode = 'hold';
+            playTone(784, 0.16, 'triangle', 0.2);
+            triggerVibrate(50);
+          }
+        } else if (hsMode === 'hold') {
+          hsRemaining -= 1;
+          const td = getTodayData();
+          td.handstandSec += 1;
+          saveState();
+          if (hsRemaining <= 3 && hsRemaining > 0) {
+            playTone(580, 0.08, 'sine', 0.14);
+          }
+          if (hsRemaining <= 0) {
+            clearInterval(hsTimer);
+            hsTimer = null;
+            hsCompletedRounds += 1;
+            td.handstandSets += 1;
+            saveState();
+
+            triggerScreenFlash();
+            playVictoryFanfare();
+            triggerVibrate([80, 40, 120]);
+
+            if (hsCompletedRounds >= 3) {
+              hsMode = 'all_done';
+            } else {
+              hsCurrentRound = hsCompletedRounds + 1;
+              hsMode = 'round_done';
+            }
+          }
+        }
+        renderHandstand();
+      }, 1000);
+    }
+
+    function pauseHandstandTimer() {
+      if (hsTimer) {
+        clearInterval(hsTimer);
+        hsTimer = null;
+      }
+    }
+
+    function resetHandstandAll() {
+      pauseHandstandTimer();
+      hsCompletedRounds = 0;
+      hsCurrentRound = 1;
+      hsMode = 'idle';
+      hsRemaining = state.handstandDuration;
+      renderHandstand();
+    }
+
+    function exitHandstand() {
+      pauseHandstandTimer();
+      openView('home');
+    }
+
+    // ==================== STREAK (CHUỖI KỶ LUẬT) ====================
+    function hasAnyAction(dayObj) {
+      if (!dayObj) return false;
+      return (dayObj.speak + dayObj.think + dayObj.siuuu + dayObj.clap + dayObj.pushup + dayObj.handstandSec + (dayObj.handstandSets || 0)) > 0;
+    }
+
+    function renderStreak() {
+      let activeDays = 0;
+      let totalMantra = 0;
+      let totalSiuuu = 0;
+      let totalPushup = 0;
+      let totalHandstandSets = 0;
+
+      Object.values(state.days).forEach(d => {
+        if (hasAnyAction(d)) activeDays += 1;
+        totalMantra += (d.speak || 0) + (d.think || 0);
+        totalSiuuu += (d.siuuu || 0);
+        totalPushup += (d.pushup || 0);
+        totalHandstandSets += (d.handstandSets || 0);
+      });
+
+      document.getElementById('streakDaysTotal').textContent = activeDays;
+      document.getElementById('streakMantraTotal').textContent = totalMantra;
+      document.getElementById('streakSiuuuTotal').textContent = totalSiuuu;
+      document.getElementById('streakPushupTotal').textContent = totalPushup;
+      document.getElementById('streakHandstandTotal').textContent = `${totalHandstandSets} lần`;
+
+      const grid = document.getElementById('streakGrid');
+      grid.innerHTML = '';
+      const anchor = new Date(START_DATE_ISO + 'T00:00:00');
+      const todayISO = getTodayISO();
+
+      for (let i = 0; i < 30; i++) {
+        const dt = new Date(anchor);
+        dt.setDate(anchor.getDate() + i);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        const iso = `${y}-${m}-${d}`;
+        const active = hasAnyAction(state.days[iso]);
+        const isToday = iso === todayISO;
+
+        const cell = document.createElement('div');
+        cell.className = active
+          ? 'aspect-square rounded-xl bg-white text-black font-black text-xs flex flex-col items-center justify-center shadow-[0_0_16px_rgba(255,255,255,0.28)]'
+          : isToday
+            ? 'aspect-square rounded-xl bg-[#121216] border border-white/70 text-white font-bold text-xs flex flex-col items-center justify-center'
+            : 'aspect-square rounded-xl bg-[#0d0d10] border border-white/10 text-zinc-500 font-semibold text-xs flex flex-col items-center justify-center';
+        cell.textContent = String(i + 1).padStart(2, '0');
+        grid.appendChild(cell);
+      }
+    }
+
+    // ==================== SETTINGS ====================
+    function toggleSound() {
+      state.sound = !state.sound;
+      saveState();
+      if (state.sound) playTone(660, 0.08, 'sine', 0.14);
+      renderHome();
+      renderSettings();
+    }
+
+    function toggleVibrate() {
+      state.vibrate = !state.vibrate;
+      saveState();
+      if (state.vibrate) triggerVibrate(30);
+      renderSettings();
+    }
+
+    function renderSettings() {
+      const sBtn = document.getElementById('settingsSoundSwitch');
+      const vBtn = document.getElementById('settingsVibrateSwitch');
+      if (!sBtn || !vBtn) return;
+
+      sBtn.className = state.sound
+        ? 'w-14 h-8 rounded-full p-1 transition-colors flex items-center bg-white justify-end'
+        : 'w-14 h-8 rounded-full p-1 transition-colors flex items-center bg-zinc-700 justify-start';
+      sBtn.firstElementChild.className = state.sound
+        ? 'w-6 h-6 rounded-full bg-black shadow transition-transform'
+        : 'w-6 h-6 rounded-full bg-white shadow transition-transform';
+
+      vBtn.className = state.vibrate
+        ? 'w-14 h-8 rounded-full p-1 transition-colors flex items-center bg-white justify-end'
+        : 'w-14 h-8 rounded-full p-1 transition-colors flex items-center bg-zinc-700 justify-start';
+      vBtn.firstElementChild.className = state.vibrate
+        ? 'w-6 h-6 rounded-full bg-black shadow transition-transform'
+        : 'w-6 h-6 rounded-full bg-white shadow transition-transform';
+    }
+
+    function clearTodayOnly() {
+      const key = getTodayISO();
+      state.days[key] = { speak: 0, think: 0, siuuu: 0, clap: 0, pushup: 0, handstandSets: 0, handstandSec: 0 };
+      clapSessionCount = 0;
+      clapRemaining = state.clapDuration;
+      clapStatus = 'idle';
+      pushupSessionCount = 0;
+      hsCompletedRounds = 0;
+      hsCurrentRound = 1;
+      hsMode = 'idle';
+      saveState();
+      openView('home');
+    }
+
+    // Init
+    openView('home');
+  </script>
+</body>
+</html>
